@@ -184,6 +184,7 @@ Relationships
 - Each order item refers to a product.
 - An order belongs to the user who placed it.
 The order item stores the product name and unit price at the time of purchase so the order record can retain the original purchase details if the product catalog is edited later.
+```
 8. Project Folder Structure
 ecommerce_web_app/
 │
@@ -221,6 +222,7 @@ ecommerce_web_app/
         ├── auth.js
         ├── orders.js
         └── admin.js
+```
 The SQLite database file is generated automatically when the application is first started. It is not necessary to create the database manually for the default configuration.
 9. Installation and Execution
 System Requirements
