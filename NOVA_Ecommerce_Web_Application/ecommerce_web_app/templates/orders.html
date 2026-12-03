@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block title %}Your orders — NOVA{% endblock %}{% block content %}
+<section class="container page-section"><div class="eyebrow dark">YOUR ACCOUNT</div><h1 class="page-title">Order history</h1><p class="muted mb-4">All your purchases, in one place.</p><div id="orders-list"><div class="loading">Loading your orders…</div></div></section>
+{% endblock %}{% block scripts %}<script src="{{ url_for('static', filename='js/orders.js') }}"></script>{% endblock %}

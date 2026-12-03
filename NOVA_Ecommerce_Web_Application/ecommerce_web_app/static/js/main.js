@@ -1,0 +1,14 @@
+const money = n => "₹" + Number(n).toLocaleString("en-IN",{maximumFractionDigits:2});
+const getCart = () => JSON.parse(localStorage.getItem("nova_cart") || "[]");
+const saveCart = cart => { localStorage.setItem("nova_cart", JSON.stringify(cart)); updateCartCount(); };
+function updateCartCount(){const el=document.getElementById("cart-count");if(el)el.textContent=getCart().reduce((s,i)=>s+i.quantity,0);}
+function toast(message){const el=document.getElementById("toast");if(!el)return;el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600);}
+function addToCart(id){let c=getCart(), found=c.find(x=>x.product_id===id);if(found)found.quantity++;else c.push({product_id:id,quantity:1});saveCart(c);toast("Added to your cart.");}
+function toggleCart(show){const d=document.getElementById("cart-drawer"),o=document.getElementById("cart-overlay");if(!d)return;let open=show===undefined?!d.classList.contains("open"):show;d.classList.toggle("open",open);o.classList.toggle("open",open);if(open)renderCart();}
+async function renderCart(){const wrap=document.getElementById("cart-items");if(!wrap)return;const cart=getCart();if(!cart.length){wrap.innerHTML='<div class="empty-state">Your cart is waiting for something good.</div>';document.getElementById("cart-total").textContent=money(0);return;}try{const products=await fetch("/api/products").then(r=>r.json());let total=0;wrap.innerHTML=cart.map(i=>{const p=products.find(x=>x.id===i.product_id);if(!p)return "";total+=p.price*i.quantity;return `<div class="cart-line"><img src="${safe(p.image)}" onerror="this.src='https://placehold.co/100x100?text=NOVA'"><div class="flex-grow-1"><strong>${safe(p.name)}</strong><div class="muted small">${money(p.price)} × ${i.quantity}</div><div class="qty-control"><button onclick="changeQty(${p.id},-1)">−</button><span>${i.quantity}</span><button onclick="changeQty(${p.id},1)">+</button></div></div><button class="remove-btn" onclick="removeCart(${p.id})">×</button></div>`}).join("");document.getElementById("cart-total").textContent=money(total);}catch(e){wrap.textContent="Could not load cart."}}
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function changeQty(id,delta){let c=getCart(),i=c.find(x=>x.product_id===id);if(i)i.quantity+=delta;c=c.filter(x=>x.quantity>0);saveCart(c);renderCart();}
+function removeCart(id){saveCart(getCart().filter(x=>x.product_id!==id));renderCart();}
+function goCheckout(){if(!getCart().length){toast("Your cart is empty.");return;}if(!window.IS_LOGGED_IN){location.href="/login";return;}location.href="/orders?checkout=1";}
+async function logout(){await fetch("/api/logout",{method:"POST"});localStorage.removeItem("nova_cart");location.href="/";}
+document.addEventListener("DOMContentLoaded",updateCartCount);
